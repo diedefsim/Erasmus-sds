@@ -28,6 +28,12 @@ The main idea of this project is to develop a Travel Guide, which will be a soft
   - Implementing the frontend part of each PBI agreed during Sprint Planning (e.g. preference checkboxes, badges, travel mode selector).
   - Verifying that what is shown on screen matches the acceptance criteria before each Sprint Review.
 
+* **Puthyka Thearith (Developer – Backend)** is responsible for:
+  * Developing and maintaining backend routes (`app.py`) and itinerary generation logic (`planner.py`).
+  * Supporting data updates (`places.json`) and helping with cross-functional tasks across the application when needed.
+  * Writing and maintaining unit tests (`test_planner.py`) to ensure code reliability and passing CI builds.
+  * Collaborating with the team on code reviews, bug fixes, and overall feature integration.
+
 ## Communication Strategy
 We'll use a WhatsApp group chat for everyday communication, and video calls for our discussions and working sessions.
 
