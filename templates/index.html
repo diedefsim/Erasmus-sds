@@ -35,6 +35,39 @@
                                 <input type="number" class="form-control" id="days" name="days" min="1" max="7" value="{{ days }}" required>
                             </div>
 
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">3. Thematic Preferences</label>
+                                <div class="border rounded p-2 bg-light">
+                                    {% for opt in thematic_options %}
+                                        <div class="form-check">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                name="preferences"
+                                                value="{{ opt.value }}"
+                                                id="pref_{{ opt.value }}"
+                                                {% if opt.value in selected_preferences %}checked{% endif %}
+                                            >
+                                            <label class="form-check-label small" for="pref_{{ opt.value }}">
+                                                {{ opt.label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">4. Travel Mode</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="travel_mode" id="mode_walking" value="walking" {% if travel_mode == "walking" %}checked{% endif %}>
+                                    <label class="form-check-label small" for="mode_walking">🚶 Walking</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="travel_mode" id="mode_bike" value="bike" {% if travel_mode == "bike" %}checked{% endif %}>
+                                    <label class="form-check-label small" for="mode_bike">🚲 Explore by bike (faster transit)</label>
+                                </div>
+                            </div>
+
                             <button type="submit" class="btn btn-primary w-100 fw-bold">Generate Visiting Plan</button>
                             <a href="/" class="btn btn-outline-secondary w-100 mt-2">Reset</a>
                         </form>
@@ -44,16 +77,38 @@
 
             <div class="col-md-8">
                 {% if itinerary %}
-                    <h4 class="mb-3">Your {{ days }}-Day Visiting Plan for {{ city }}</h4>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <h4 class="mb-0">Your {{ days }}-Day Visiting Plan for {{ city }}</h4>
+                        <div>
+                            <span class="badge bg-dark">
+                                {% if travel_mode == "bike" %}🚲 Cycling{% else %}🚶 Walking{% endif %}
+                            </span>
+                            {% for pref in selected_preferences %}
+                                <span class="badge bg-primary text-capitalize">{{ pref }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
                     {% for day in itinerary %}
                         <div class="card mb-4 shadow-sm border-primary">
                             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                                 <span class="fw-bold">Day {{ day.day }}</span>
-                                <span class="badge bg-light text-dark">Total visit time: {{ day.total_hours_str }}</span>
+                                <span class="badge bg-light text-dark">
+                                    Total: {{ day.total_hours_str }} (Visit: {{ day.total_visit_minutes }}m | Transit: {{ day.total_transit_minutes }}m)
+                                </span>
                             </div>
                             <div class="card-body">
                                 {% if day.places %}
                                     {% for place in day.places %}
+                                        {% if not loop.first %}
+                                            <div class="text-muted small mb-2 ps-2 border-start border-2 border-warning">
+                                                {% if travel_mode == "bike" %}
+                                                    🚲 <strong>{{ place.transit_minutes }} min</strong> bike ride from previous stop
+                                                {% else %}
+                                                    🚶 <strong>{{ place.transit_minutes }} min</strong> walk from previous stop
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
                                         <div class="border-bottom pb-3 mb-3">
                                             <h5 class="mb-1">{{ loop.index }}. {{ place.name }}</h5>
                                             <p class="text-muted mb-2 small">{{ place.description }}</p>
@@ -76,7 +131,7 @@
                 {% else %}
                     <div class="alert alert-info shadow-sm">
                         <h5>👋 Welcome to the Poznań Travel Guide!</h5>
-                        <p class="mb-0">Select the number of days on the left and click <strong>Generate Visiting Plan</strong> to create your basic itinerary.</p>
+                        <p class="mb-0">Select the number of days, your thematic preferences, and travel mode on the left, then click <strong>Generate Visiting Plan</strong>.</p>
                     </div>
                 {% endif %}
 
