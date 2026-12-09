@@ -1,5 +1,5 @@
 import pytest
-from planner import load_places, generate_itinerary
+from planner import load_places, generate_itinerary, calculate_transit_minutes
 
 
 def test_load_places():
@@ -10,6 +10,9 @@ def test_load_places():
     assert "duration_outside" in first
     assert "duration_inside" in first
     assert "categories" in first
+    for place in places:
+        assert "lat" in place and isinstance(place["lat"], float)
+        assert "lng" in place and isinstance(place["lng"], float)
 
 
 def test_generate_itinerary_days():
@@ -29,3 +32,37 @@ def test_generate_itinerary_days():
 def test_invalid_days():
     with pytest.raises(ValueError):
         generate_itinerary(days=0)
+
+
+def test_pbi4_thematic_preference_art():
+    plan = generate_itinerary(days=1, preferences=["art"])
+    day1_places = plan[0]["places"]
+    assert len(day1_places) > 0
+    for place in day1_places:
+        assert "art" in place["categories"]
+
+
+def test_pbi4_multiple_preferences():
+    plan = generate_itinerary(days=1, preferences=["music", "modern"])
+    day1_places = plan[0]["places"]
+    assert any("music" in p["categories"] for p in day1_places)
+    assert any("modern" in p["categories"] for p in day1_places)
+
+
+def test_pbi9_transit_time_included_and_under_limit():
+    plan = generate_itinerary(days=2, travel_mode="walking")
+    for day in plan:
+        assert day["total_minutes"] <= 360
+        if day["places"]:
+            assert day["places"][0]["transit_minutes"] == 0
+            for stop in day["places"][1:]:
+                assert stop["transit_minutes"] > 0
+        computed_total = sum(p["total_duration"] + p["transit_minutes"] for p in day["places"])
+        assert day["total_minutes"] == computed_total
+
+
+def test_pbi9_bike_faster_than_walking():
+    places = load_places()
+    walk_time = calculate_transit_minutes(places[0], places[12], travel_mode="walking")
+    bike_time = calculate_transit_minutes(places[0], places[12], travel_mode="bike")
+    assert bike_time < walk_time
