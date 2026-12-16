@@ -40,22 +40,42 @@ def calculate_transit_minutes(place_a, place_b, travel_mode="walking"):
     return max(min_minutes, int(round(raw_minutes)))
 
 
-def _rank_places(places, preferences=None):
-    """Prioritize places matching selected thematic tags, then by importance."""
+def _rank_places(places, preferences=None, travel_mode="walking", traveling_with_children=False):
+    """Prioritize places by thematic/sports tags, family mode, bike accessibility, and importance."""
     normalized_prefs = {p.strip().lower() for p in (preferences or []) if p.strip()}
-
-    if not normalized_prefs:
-        return sorted(places, key=lambda p: p.get("importance", 0), reverse=True)
 
     def sort_key(place):
         categories = {c.lower() for c in place.get("categories", [])}
-        match_count = len(normalized_prefs.intersection(categories))
-        return (match_count > 0, match_count, place.get("importance", 0))
+
+        # PBI-4 & PBI-5: Match selected thematic & sports tags
+        pref_matches = len(normalized_prefs.intersection(categories))
+        has_pref_match = pref_matches > 0
+
+        # PBI-6: Family & Kids mode prioritizes interactive educational spots and child-friendly places
+        kids_score = 0
+        if traveling_with_children:
+            if "children" in categories and "interactive" in categories:
+                kids_score = 2
+            elif "children" in categories:
+                kids_score = 1
+
+        # PBI-5: Explore by bike prioritizes scenic parks and bike-accessible neighborhoods
+        bike_score = 0
+        if travel_mode == "bike" and ({"bike", "park"} & categories):
+            bike_score = 1
+
+        return (has_pref_match, pref_matches, kids_score, bike_score, place.get("importance", 0))
 
     return sorted(places, key=sort_key, reverse=True)
 
 
-def generate_itinerary(days, places=None, preferences=None, travel_mode="walking"):
+def generate_itinerary(
+    days,
+    places=None,
+    preferences=None,
+    travel_mode="walking",
+    traveling_with_children=False,
+):
     if days < 1:
         raise ValueError("Number of days must be at least 1.")
     if places is None:
@@ -63,7 +83,12 @@ def generate_itinerary(days, places=None, preferences=None, travel_mode="walking
     if travel_mode not in ("walking", "bike"):
         travel_mode = "walking"
 
-    sorted_places = _rank_places(places, preferences=preferences)
+    sorted_places = _rank_places(
+        places,
+        preferences=preferences,
+        travel_mode=travel_mode,
+        traveling_with_children=traveling_with_children,
+    )
 
     itinerary = []
     used_ids = set()
@@ -73,6 +98,24 @@ def generate_itinerary(days, places=None, preferences=None, travel_mode="walking
         current_time = 0
         total_visit_minutes = 0
         total_transit_minutes = 0
+
+        # PBI-6: Guarantee at least one park, zoo, or green space per day in Family & Kids mode
+        if traveling_with_children:
+            park_candidates = [
+                p for p in sorted_places
+                if p["id"] not in used_ids and "park" in {c.lower() for c in p.get("categories", [])}
+            ]
+            for park in park_candidates:
+                visit_time = park["duration_outside"] + park["duration_inside"]
+                if visit_time <= DAILY_LIMIT_MINUTES:
+                    park_copy = dict(park)
+                    park_copy["total_duration"] = visit_time
+                    park_copy["transit_minutes"] = 0
+                    day_places.append(park_copy)
+                    used_ids.add(park["id"])
+                    current_time += visit_time
+                    total_visit_minutes += visit_time
+                    break
 
         for place in sorted_places:
             if place["id"] in used_ids:
@@ -102,7 +145,7 @@ def generate_itinerary(days, places=None, preferences=None, travel_mode="walking
             "total_visit_minutes": total_visit_minutes,
             "total_transit_minutes": total_transit_minutes,
             "total_hours_str": f"{current_time // 60}h {current_time % 60:02d}m",
-            "places": day_places
+            "places": day_places,
         })
 
     return itinerary
