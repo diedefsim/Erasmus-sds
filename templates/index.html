@@ -36,9 +36,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">3. Thematic Preferences</label>
+                                <label class="form-label fw-semibold">3. Trip Preferences</label>
                                 <div class="border rounded p-2 bg-light">
-                                    {% for opt in thematic_options %}
+                                    {% for opt in preference_options %}
                                         <div class="form-check">
                                             <input
                                                 class="form-check-input"
@@ -64,7 +64,15 @@
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="travel_mode" id="mode_bike" value="bike" {% if travel_mode == "bike" %}checked{% endif %}>
-                                    <label class="form-check-label small" for="mode_bike">🚲 Explore by bike (faster transit)</label>
+                                    <label class="form-check-label small" for="mode_bike">🚲 Explore by bike (parks &amp; faster transit)</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">5. Group Mode</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="traveling_with_children" name="traveling_with_children" {% if traveling_with_children %}checked{% endif %}>
+                                    <label class="form-check-label small" for="traveling_with_children">👨‍👩‍👧‍👦 Traveling with children</label>
                                 </div>
                             </div>
 
@@ -79,10 +87,13 @@
                 {% if itinerary %}
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                         <h4 class="mb-0">Your {{ days }}-Day Visiting Plan for {{ city }}</h4>
-                        <div>
+                        <div class="d-flex flex-wrap gap-1">
                             <span class="badge bg-dark">
-                                {% if travel_mode == "bike" %}🚲 Cycling{% else %}🚶 Walking{% endif %}
+                                {% if travel_mode == "bike" %}🚲 Explore by bike{% else %}🚶 Walking{% endif %}
                             </span>
+                            {% if traveling_with_children %}
+                                <span class="badge bg-success">👨‍👩‍👧‍👦 Family &amp; Kids</span>
+                            {% endif %}
                             {% for pref in selected_preferences %}
                                 <span class="badge bg-primary text-capitalize">{{ pref }}</span>
                             {% endfor %}
@@ -131,7 +142,7 @@
                 {% else %}
                     <div class="alert alert-info shadow-sm">
                         <h5>👋 Welcome to the Poznań Travel Guide!</h5>
-                        <p class="mb-0">Select the number of days, your thematic preferences, and travel mode on the left, then click <strong>Generate Visiting Plan</strong>.</p>
+                        <p class="mb-0">Select the number of days, preferences, travel mode, or family mode on the left, then click <strong>Generate Visiting Plan</strong>.</p>
                     </div>
                 {% endif %}
 
