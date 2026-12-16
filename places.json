@@ -33,7 +33,7 @@
     "duration_outside": 20,
     "duration_inside": 90,
     "importance": 90,
-    "categories": ["modern", "historical", "culture", "children", "adults"]
+    "categories": ["modern", "historical", "culture", "interactive", "children", "adults"]
   },
   {
     "id": 4,
@@ -57,7 +57,7 @@
     "duration_outside": 10,
     "duration_inside": 60,
     "importance": 85,
-    "categories": ["culture", "historical", "old", "children", "adults"]
+    "categories": ["culture", "historical", "old", "interactive", "children", "adults"]
   },
   {
     "id": 6,
@@ -117,7 +117,7 @@
     "duration_outside": 30,
     "duration_inside": 75,
     "importance": 72,
-    "categories": ["park", "children", "adults"]
+    "categories": ["park", "interactive", "children", "adults"]
   },
   {
     "id": 11,
