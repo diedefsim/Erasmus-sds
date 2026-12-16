@@ -49,6 +49,31 @@ def test_pbi4_multiple_preferences():
     assert any("modern" in p["categories"] for p in day1_places)
 
 
+def test_pbi5_sports_preference_includes_stadiums_and_sport_venues():
+    plan = generate_itinerary(days=2, preferences=["sport"])
+    all_selected = [p for day in plan for p in day["places"]]
+    assert any("ENEA Poznań City Stadium" in p["name"] for p in all_selected)
+    assert all("sport" in p["categories"] for p in plan[0]["places"])
+
+
+def test_pbi5_explore_by_bike_prioritizes_parks_and_bike_routes():
+    plan = generate_itinerary(days=1, travel_mode="bike")
+    day1_places = plan[0]["places"]
+    assert len(day1_places) >= 3
+    first_place_cats = set(day1_places[0]["categories"])
+    assert "bike" in first_place_cats or "park" in first_place_cats
+
+
+def test_pbi6_family_and_kids_mode_includes_parks_and_interactive_spots():
+    plan = generate_itinerary(days=2, traveling_with_children=True)
+    for day in plan:
+        assert day["total_minutes"] <= 360
+        assert any("park" in p["categories"] for p in day["places"])
+        assert any("children" in p["categories"] for p in day["places"])
+    all_selected = [p for day in plan for p in day["places"]]
+    assert any("interactive" in p["categories"] for p in all_selected)
+
+
 def test_pbi9_transit_time_included_and_under_limit():
     plan = generate_itinerary(days=2, travel_mode="walking")
     for day in plan:
